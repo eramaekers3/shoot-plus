@@ -1114,3 +1114,27 @@ input.step-label:focus { border-bottom-color: var(--line); }
 .input[type='date']::-webkit-calendar-picker-indicator, .input[type='time']::-webkit-calendar-picker-indicator { opacity: 0.5; }
 input.input:not([type='date']):not([type='time']):not(.num-in) { height: 44px; }
 .money-in .input { height: 44px; }
+
+/* ---------- iPhone date & time fields ----------
+   Safari gives date/time inputs a wide built-in minimum width and centers the text, so they can
+   poke past the screen edge and make the whole page slide sideways. Keep them inside their box. */
+:where(input[type='date'], input[type='datetime-local'], input[type='time'], input[type='month']) {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: left;
+}
+input[type='date']::-webkit-date-and-time-value,
+input[type='datetime-local']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value,
+input[type='month']::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 1.3em; }
+input[type='date']::-webkit-datetime-edit,
+input[type='datetime-local']::-webkit-datetime-edit,
+input[type='time']::-webkit-datetime-edit { padding: 0; }
+/* Whatever holds one may shrink with it (grid and flex children otherwise refuse to). */
+:where(*:has(> input[type='date'], > input[type='datetime-local'], > input[type='time'], > input[type='month'])) { min-width: 0; }
+body { overflow-x: clip; }
