@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { scrollToTop } from './lib/scroller.js';
 import { useSettings, useSyncStatus, clearSample } from './store.js';
 import { usePushKeepAlive } from './lib/push.js';
 import { Icon, Toaster, LogoMark } from './components/ui.jsx';
@@ -69,7 +70,7 @@ export default function App() {
       setEnter(Math.sign(idx(next) - idx(tabRef.current)));
       tabRef.current = next;
       setTab(next);
-      window.scrollTo(0, 0);
+      scrollToTop();
     };
     // A Home Screen shortcut can open straight into a new booking (…/#new).
     if (window.location.hash === '#new') onHash();
@@ -86,12 +87,12 @@ export default function App() {
   }, [tab]);
 
   const go = (id) => {
-    if (id === tab) return window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (id === tab) return scrollToTop(true);
     const idx = (x) => TABS.findIndex((t) => t.id === x);
     setEnter(Math.sign(idx(id) - idx(tabRef.current)));
     tabRef.current = id;
     setTab(id);
-    window.scrollTo(0, 0);
+    scrollToTop();
     history.pushState(null, '', `#${id}`);
   };
   useEffect(() => {
@@ -120,6 +121,8 @@ export default function App() {
   return (
     <div className={`app${settling ? ' settling' : ''}`}>
       <div className="clock-shade" aria-hidden="true" />
+      <div className="scroller">
+      <div className="app-col">
       <header className="topbar">
         <div className="brand" aria-label="shoot+">
           <span aria-hidden="true">shoot</span>
@@ -145,6 +148,8 @@ export default function App() {
         <main className={`view${enter ? (enter > 0 ? ' enter-next' : ' enter-prev') : ''}`} key={tab}>
           <View />
         </main>
+      </div>
+      </div>
       </div>
 
       <button className="fab" onClick={() => (addingExpense ? open('expense', null) : newBooking())} aria-label={addingExpense ? 'Add an expense' : 'Add a booking'}>
