@@ -6,6 +6,9 @@ import {
 import { goTab, newBooking } from '../lib/open.js';
 import { plural } from '../lib/text.js';
 import CardStack from '../components/CardStack.jsx';
+import HomeHero from '../components/HomeHero.jsx';
+import { HOME_CARDS } from '../lib/homeCards.js';
+import { useSkin } from '../lib/theme.js';
 import BookingRow from '../components/BookingRow.jsx';
 import { CountUp, Icon, Ring } from '../components/ui.jsx';
 import { NewPayments } from '../components/Stripe.jsx';
@@ -35,36 +38,45 @@ export default function HomeView() {
   const tax = useMemo(() => taxYear(biz, y), [biz, y]);
   const monthName = fmt(today, { month: 'long' });
 
+  const skin = useSkin();
+  const nodes = {
+    stripe: <NewPayments />,
+    queue: <EditQueue />,
+    unpaid: <Unpaid biz={biz} list={owed} />,
+    year: <YearCard biz={biz} year={year} y={y} />,
+    soon: <Soon biz={biz} list={soon} />,
+    recent: <Recent biz={biz} list={recent} />,
+    tax: (half) => <TaxCard tax={tax} y={y} s={biz.s} half={half} />,
+  };
+
   return (
     <>
-      <header className="dayhead">
-        <div>
-          <div className="eyebrow">{biz.s.businessName || fmt(today, { weekday: 'long', month: 'short', day: 'numeric' })}</div>
-          <h1>
-            <CountUp value={month.gross} format={money} />
-            <span>earned in {monthName}{month.n ? ` · ${plural(month.n, 'shoot')}` : ''}</span>
-          </h1>
-        </div>
-        {last.gross > 0 && (
-          <div className={`vs ${month.gross >= last.gross ? 'pos' : 'neg'}`}>
-            <b>{month.gross >= last.gross ? '▲' : '▼'} {money(Math.abs(month.gross - last.gross))}</b>
-            <span>vs all of {fmt(`${prevMonth(ym)}-01`, { month: 'long' })}</span>
+      {skin ? (
+        <>
+          <header className="dayhead">
+            <h1>{biz.s.businessName || 'Home'}<span>{fmt(today, { weekday: 'long', month: 'long', day: 'numeric' })}</span></h1>
+          </header>
+          <HomeHero skin={skin} biz={biz} month={month} last={last} year={year} y={y} />
+        </>
+      ) : (
+        <header className="dayhead">
+          <div>
+            <div className="eyebrow">{biz.s.businessName || fmt(today, { weekday: 'long', month: 'short', day: 'numeric' })}</div>
+            <h1>
+              <CountUp value={month.gross} format={money} />
+              <span>earned in {monthName}{month.n ? ` · ${plural(month.n, 'shoot')}` : ''}</span>
+            </h1>
           </div>
-        )}
-      </header>
+          {last.gross > 0 && (
+            <div className={`vs ${month.gross >= last.gross ? 'pos' : 'neg'}`}>
+              <b>{month.gross >= last.gross ? '▲' : '▼'} {money(Math.abs(month.gross - last.gross))}</b>
+              <span>vs all of {fmt(`${prevMonth(ym)}-01`, { month: 'long' })}</span>
+            </div>
+          )}
+        </header>
+      )}
 
-      <CardStack
-        page="home"
-        cards={[
-          { id: 'stripe', title: 'New from Stripe', node: <NewPayments /> },
-          { id: 'queue', title: 'To edit', node: <EditQueue /> },
-          { id: 'unpaid', title: 'Not paid yet', node: <Unpaid biz={biz} list={owed} /> },
-          { id: 'year', title: 'This year', node: <YearCard biz={biz} year={year} y={y} /> },
-          { id: 'soon', title: 'Coming up', node: <Soon biz={biz} list={soon} /> },
-          { id: 'recent', title: 'Recent', node: <Recent biz={biz} list={recent} /> },
-          { id: 'tax', title: 'Taxes', node: <TaxCard tax={tax} y={y} s={biz.s} /> },
-        ]}
-      />
+      <CardStack page="home" cards={HOME_CARDS.map((c) => ({ ...c, node: nodes[c.id] }))} />
     </>
   );
 }
@@ -164,8 +176,18 @@ function Recent({ biz, list }) {
   );
 }
 
-function TaxCard({ tax, y, s }) {
+function TaxCard({ tax, y, s, half }) {
   const next = tax.next;
+  if (half) {
+    return (
+      <button className="card mini-card" onClick={() => goTab('stats')}>
+        <span className="mc-head">Taxes<Icon name="tax" size={19} /></span>
+        <span className="mc-val">{money(tax.owed)}</span>
+        <span className="mc-note">{next ? `still to pay, next ${fmt(next.due, { month: 'short', day: 'numeric' })}` : 'still to pay'}</span>
+        <span className="mc-bar" aria-hidden="true"><i style={{ width: `${tax.setAside ? Math.min(100, (tax.paid / tax.setAside) * 100) : 0}%` }} /></span>
+      </button>
+    );
+  }
   return (
     <section className="card" aria-labelledby="tax-h">
       <div className="card-head">

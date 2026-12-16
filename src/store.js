@@ -171,6 +171,12 @@ export const DEFAULT_SETTINGS = {
   sample: false,
   accent: '#ffcf5c',
   headingFont: 'bricolage',
+  look: 'mist', // everything from here to tabNames is in Settings → Customize (see lib/theme.js)
+  lookMode: 'dark',
+  spacing: 'cozy',
+  corners: 'round',
+  backdrop: 'soft',
+  tabNames: false,
   logoColor: '#c8c8cc',
   businessName: '',
   taxRate: 25, // % of profit set aside for taxes

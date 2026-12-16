@@ -119,6 +119,7 @@ export default function App() {
 
   return (
     <div className={`app${settling ? ' settling' : ''}`}>
+      <div className="clock-shade" aria-hidden="true" />
       <header className="topbar">
         <div className="brand" aria-label="shoot+">
           <span aria-hidden="true">shoot</span>
@@ -152,9 +153,9 @@ export default function App() {
 
       <nav className="tabbar" aria-label="Sections">
         {TABS.map((t) => (
-          <button key={t.id} className="tab" aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)}>
+          <button key={t.id} className="tab" aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.id)} aria-label={t.label}>
             <Icon name={t.id} size={22} />
-            {t.label}
+            <span className="tab-l">{t.label}</span>
           </button>
         ))}
       </nav>

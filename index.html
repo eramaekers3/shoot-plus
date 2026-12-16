@@ -74,6 +74,7 @@
       @keyframes spWarp { from { transform: none; filter: none; } to { transform: scale(1.5); opacity: 0; filter: blur(6px); } }
       @keyframes spFlash { from { opacity: 0.2; } to { opacity: 0; transform: scale(1.6); } }
       @keyframes spAway { to { opacity: 0; transform: translateY(14px); filter: blur(2px); } }
+      [data-mode='light'] #splash { background: radial-gradient(120% 80% at 50% 42%, #fafaf8 0%, #eceeec 55%, #dfe2e0 100%); color: #171a1e; }
       @media (prefers-reduced-motion: reduce) {
         #splash *, #splash *::before { animation: none !important; }
         #splash .sp-trace, #splash .sp-glow { opacity: 0.16; }
@@ -87,6 +88,9 @@
         try {
           var c = localStorage.getItem('shootplus.logo');
           if (/^#[0-9a-f]{6}$/i.test(c || '')) document.documentElement.style.setProperty('--logo', c);
+          var o = JSON.parse(localStorage.getItem('shootplus.look') || '{}');
+          if (o.look !== 'classic') document.documentElement.dataset.skin = o.look || 'mist';
+          document.documentElement.dataset.mode = o.mode || 'dark';
         } catch (e) {}
         var start = Date.now();
         window.__hideSplash = function () {
